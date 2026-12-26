@@ -1,0 +1,16 @@
+{
+ "petstore_findByStatus": [
+  {"status_param":"available","url":"https://petstore.swagger.io/v2/pet/findByStatus?status=available","timestamp":"2026-12-26T01:44:24.722Z","http":200,"contentType":"application/json","isArray":true,"total":634,"porStatus":{"available":634}},
+  {"status_param":"pending","url":"https://petstore.swagger.io/v2/pet/findByStatus?status=pending","timestamp":"2026-12-26T01:44:25.557Z","http":200,"contentType":"application/json","isArray":true,"total":2,"porStatus":{"pending":2}},
+  {"status_param":"sold","url":"https://petstore.swagger.io/v2/pet/findByStatus?status=sold","timestamp":"2026-12-26T01:44:25.727Z","http":200,"contentType":"application/json","isArray":true,"total":21,"porStatus":{"sold":21}},
+  {"status_param":"foo","url":"https://petstore.swagger.io/v2/pet/findByStatus?status=foo","timestamp":"2026-12-26T01:44:25.905Z","http":200,"contentType":"application/json","isArray":true,"total":0,"porStatus":{}},
+  {"status_param":"available,sold","url":"https://petstore.swagger.io/v2/pet/findByStatus?status=available%2Csold","timestamp":"2026-12-26T01:44:26.073Z","http":200,"contentType":"application/json","isArray":true,"total":655,"porStatus":{"sold":21,"available":634}}
+ ],
+ "jsonplaceholder": [
+  {"lbl":"GET /posts/1","method":"GET","url":"https://jsonplaceholder.typicode.com/posts/1","timestamp":"2026-12-26T01:44:26.736Z","http":200,"contentType":"application/json; charset=utf-8","location":null,"body":"objeto con userId 1 e id 1"},
+  {"lbl":"GET /posts/99999","method":"GET","url":"https://jsonplaceholder.typicode.com/posts/99999","timestamp":"2026-12-26T01:44:27.175Z","http":404,"contentType":"application/json; charset=utf-8","location":null,"body":"{}"},
+  {"lbl":"POST /posts","method":"POST","url":"https://jsonplaceholder.typicode.com/posts","timestamp":"2026-12-26T01:44:27.362Z","http":201,"contentType":"application/json; charset=utf-8","location":"https://jsonplaceholder.typicode.com/posts/101","body":"{\"title\":\"Prueba de Juan QA\",\"body\":\"Post creado desde Postman para la practica del curso\",\"userId\":1,\"id\":101}"},
+  {"lbl":"GET /posts/101 (persistencia tras el POST)","method":"GET","url":"https://jsonplaceholder.typicode.com/posts/101","timestamp":"2026-12-26T01:44:27.711Z","http":404,"contentType":"application/json; charset=utf-8","location":null,"body":"{}"},
+  {"lbl":"GET /posts (lista)","method":"GET","url":"https://jsonplaceholder.typicode.com/posts","timestamp":"2026-12-26T01:44:27.903Z","http":200,"contentType":"application/json; charset=utf-8","location":null,"body":"lista de 100 elementos"}
+ ]
+}

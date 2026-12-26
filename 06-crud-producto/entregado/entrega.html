@@ -1,0 +1,171 @@
+<html><head><meta charset="utf-8"></head><body>
+<h1>Casos de prueba manuales CRUD: recurso Producto de una tienda en línea</h1>
+<p>Juan Elías Rodríguez · Ciclo de Pruebas Manual y Testing de APIs (Coderhouse) · 2026</p>
+
+<h2>1. Alcance y aclaración</h2>
+<p>Este documento es un diseño de casos de prueba. Los casos no se ejecutaron: la API es un ejemplo hipotético, con una dirección ficticia que no existe, y por eso no hay resultados obtenidos. La columna "Resultado obtenido" queda vacía y se completaría al ejecutar con una herramienta como Postman o Insomnia.</p>
+<p>&nbsp;</p>
+
+<h2>2. Recurso y contrato supuesto</h2>
+<p>El recurso es Producto de una tienda en línea. Dirección base ficticia: https://api.tienda-ejemplo.test/v1</p>
+<table border="1" cellpadding="8" cellspacing="0">
+<tr><th>Atributo</th><th>Tipo</th><th>Regla</th></tr>
+<tr><td>id</td><td>Entero</td><td>Lo genera el servidor. No se envía al crear.</td></tr>
+<tr><td>nombre</td><td>Texto</td><td>Obligatorio, de 3 a 80 caracteres.</td></tr>
+<tr><td>precio</td><td>Número decimal</td><td>Obligatorio, mayor que 0, con 2 decimales.</td></tr>
+<tr><td>descripcion</td><td>Texto</td><td>Opcional, hasta 500 caracteres.</td></tr>
+</table>
+<p>&nbsp;</p>
+<p>Contrato que se supone para esta API (si la documentación real dijera otra cosa, se ajustaría el resultado esperado):</p>
+<table border="1" cellpadding="8" cellspacing="0">
+<tr><th>Operación</th><th>Método y ruta</th><th>Éxito</th><th>Errores previstos</th></tr>
+<tr><td>Create</td><td>POST /productos</td><td>201 Created, con el encabezado Location</td><td>400 o 422 si los datos no son válidos, 401 sin token</td></tr>
+<tr><td>Read</td><td>GET /productos/{id}</td><td>200 OK</td><td>404 si no existe, 401 sin token</td></tr>
+<tr><td>Update</td><td>PATCH /productos/{id}</td><td>200 OK, con el producto actualizado</td><td>400 o 422, 404, 401</td></tr>
+<tr><td>Delete</td><td>DELETE /productos/{id}</td><td>204 No Content, sin cuerpo</td><td>404 si no existe, 401</td></tr>
+</table>
+<p>&nbsp;</p>
+
+<h2>3. Condiciones generales</h2>
+<ul>
+<li>Entorno: testing o staging, nunca producción.</li>
+<li>Datos: todos ficticios. El producto de prueba es una mochila inventada.</li>
+<li>Autenticación: un token de prueba propio del entorno, que se envía en el encabezado Authorization. Aquí figura como marcador y no se escribe ningún valor real.</li>
+<li>Encabezados en las solicitudes con cuerpo: Content-Type: application/json.</li>
+<li>Orden: los cuatro casos se ejecutan en secuencia sobre el mismo producto. El id que devuelve el caso 1 se anota como ID_PROD y se usa en los demás.</li>
+</ul>
+<p>&nbsp;</p>
+
+<h2>4. Casos de prueba</h2>
+
+<h3>TC-PROD-01 · Create: crear un producto</h3>
+<table border="1" cellpadding="8" cellspacing="0">
+<tr><td><b>Objetivo</b></td><td>Comprobar que la API crea un producto válido y devuelve el recurso creado con su id.</td></tr>
+<tr><td><b>Prioridad</b></td><td>Alta. Los otros tres casos dependen del producto que crea este.</td></tr>
+<tr><td><b>Precondiciones</b></td><td>API accesible en el entorno de prueba. Token de prueba disponible. No existe un producto con el nombre "Mochila Andes 30L".</td></tr>
+<tr><td><b>Solicitud</b></td><td>POST https://api.tienda-ejemplo.test/v1/productos</td></tr>
+<tr><td><b>Datos de entrada</b></td><td>nombre: Mochila Andes 30L<br>precio: 45999.90<br>descripcion: Mochila de senderismo de 30 litros</td></tr>
+<tr><td><b>Pasos</b></td><td>1. Configurar la solicitud POST con la dirección indicada.<br>2. Agregar los encabezados Authorization y Content-Type.<br>3. Cargar el cuerpo JSON con los tres datos de entrada.<br>4. Enviar la solicitud.<br>5. Anotar el id devuelto como ID_PROD y guardar la evidencia.</td></tr>
+<tr><td><b>Resultado esperado</b></td><td>Código 201 Created.<br>Encabezado Location con la ruta /v1/productos/{id}.<br>Cuerpo JSON con un id numérico generado y con nombre, precio y descripcion iguales a los enviados.<br>El precio llega como número, no como texto.</td></tr>
+<tr><td><b>Postcondición</b></td><td>Existe un producto nuevo, identificado por ID_PROD.</td></tr>
+<tr><td><b>Evidencia</b></td><td>EV-01-1: solicitud enviada. EV-01-2: respuesta completa con código, encabezados y cuerpo.</td></tr>
+<tr><td><b>Resultado obtenido</b></td><td>Pendiente de ejecución.</td></tr>
+</table>
+<p>&nbsp;</p>
+
+<h3>TC-PROD-02 · Read: consultar el producto creado</h3>
+<table border="1" cellpadding="8" cellspacing="0">
+<tr><td><b>Objetivo</b></td><td>Comprobar que la API devuelve los datos exactos del producto creado y que consultar no los modifica.</td></tr>
+<tr><td><b>Prioridad</b></td><td>Alta. Es la consulta que usa el catálogo y confirma que lo guardado coincide con lo enviado.</td></tr>
+<tr><td><b>Precondiciones</b></td><td>TC-PROD-01 aprobado y ID_PROD anotado.</td></tr>
+<tr><td><b>Solicitud</b></td><td>GET https://api.tienda-ejemplo.test/v1/productos/{ID_PROD}</td></tr>
+<tr><td><b>Datos de entrada</b></td><td>Solo el id en la ruta. No lleva cuerpo.</td></tr>
+<tr><td><b>Pasos</b></td><td>1. Configurar la solicitud GET con ID_PROD en la ruta.<br>2. Agregar el encabezado Authorization.<br>3. Enviar la solicitud.<br>4. Comparar el cuerpo recibido con los datos del caso 1.<br>5. Enviar la misma solicitud una segunda vez y comprobar que la respuesta es idéntica.</td></tr>
+<tr><td><b>Resultado esperado</b></td><td>Código 200 OK.<br>Cuerpo JSON con id igual a ID_PROD, nombre "Mochila Andes 30L", precio 45999.90 y la misma descripcion.<br>No faltan campos y los tipos son correctos.<br>La segunda consulta devuelve exactamente lo mismo.</td></tr>
+<tr><td><b>Postcondición</b></td><td>El producto sigue igual que antes de la consulta.</td></tr>
+<tr><td><b>Evidencia</b></td><td>EV-02-1: solicitud. EV-02-2: respuesta de la primera consulta. EV-02-3: respuesta de la segunda.</td></tr>
+<tr><td><b>Resultado obtenido</b></td><td>Pendiente de ejecución.</td></tr>
+</table>
+<p>&nbsp;</p>
+
+<h3>TC-PROD-03 · Update: modificar el precio</h3>
+<table border="1" cellpadding="8" cellspacing="0">
+<tr><td><b>Objetivo</b></td><td>Comprobar que la API cambia solo el precio y deja intactos el resto de los campos.</td></tr>
+<tr><td><b>Prioridad</b></td><td>Alta. Un precio mal actualizado afecta directamente lo que se cobra.</td></tr>
+<tr><td><b>Precondiciones</b></td><td>TC-PROD-02 aprobado. El producto tiene precio 45999.90.</td></tr>
+<tr><td><b>Solicitud</b></td><td>PATCH https://api.tienda-ejemplo.test/v1/productos/{ID_PROD}</td></tr>
+<tr><td><b>Datos de entrada</b></td><td>precio: 42999.90 (el único campo que se envía)</td></tr>
+<tr><td><b>Pasos</b></td><td>1. Configurar la solicitud PATCH con ID_PROD en la ruta.<br>2. Agregar los encabezados Authorization y Content-Type.<br>3. Cargar el cuerpo JSON solo con el precio nuevo.<br>4. Enviar la solicitud.<br>5. Enviar un GET al mismo producto para confirmar que el cambio quedó guardado.</td></tr>
+<tr><td><b>Resultado esperado</b></td><td>Código 200 OK.<br>Cuerpo JSON con precio 42999.90, y nombre y descripcion sin cambios.<br>El GET posterior devuelve los mismos valores.</td></tr>
+<tr><td><b>Postcondición</b></td><td>El producto tiene precio 42999.90. Los demás campos son los originales.</td></tr>
+<tr><td><b>Por qué PATCH</b></td><td>Cambia un solo campo. Con PUT habría que enviar el recurso completo, y un campo omitido por error podría borrarse.</td></tr>
+<tr><td><b>Evidencia</b></td><td>EV-03-1: solicitud. EV-03-2: respuesta del PATCH. EV-03-3: respuesta del GET de comprobación.</td></tr>
+<tr><td><b>Resultado obtenido</b></td><td>Pendiente de ejecución.</td></tr>
+</table>
+<p>&nbsp;</p>
+
+<h3>TC-PROD-04 · Delete: eliminar el producto</h3>
+<table border="1" cellpadding="8" cellspacing="0">
+<tr><td><b>Objetivo</b></td><td>Comprobar que la API elimina el producto y que deja de poder consultarse.</td></tr>
+<tr><td><b>Prioridad</b></td><td>Alta. Además de probar el borrado, deja el entorno limpio para la próxima ejecución.</td></tr>
+<tr><td><b>Precondiciones</b></td><td>TC-PROD-03 aprobado. El producto existe.</td></tr>
+<tr><td><b>Solicitud</b></td><td>DELETE https://api.tienda-ejemplo.test/v1/productos/{ID_PROD}</td></tr>
+<tr><td><b>Datos de entrada</b></td><td>Solo el id en la ruta. No lleva cuerpo.</td></tr>
+<tr><td><b>Pasos</b></td><td>1. Configurar la solicitud DELETE con ID_PROD en la ruta.<br>2. Agregar el encabezado Authorization.<br>3. Enviar la solicitud.<br>4. Enviar un GET al mismo id.<br>5. Guardar la evidencia de ambas respuestas.</td></tr>
+<tr><td><b>Resultado esperado</b></td><td>El DELETE devuelve 204 No Content, sin cuerpo.<br>El GET posterior devuelve 404 Not Found, con un mensaje de error en JSON.</td></tr>
+<tr><td><b>Postcondición</b></td><td>El producto ya no existe. No quedan datos de prueba en el entorno.</td></tr>
+<tr><td><b>Evidencia</b></td><td>EV-04-1: solicitud DELETE. EV-04-2: respuesta del DELETE. EV-04-3: respuesta del GET de comprobación.</td></tr>
+<tr><td><b>Resultado obtenido</b></td><td>Pendiente de ejecución.</td></tr>
+</table>
+<p>&nbsp;</p>
+
+<h2>5. Casos negativos pendientes</h2>
+<p>Estos escenarios se identificaron pero no se desarrollaron. Se escribirían con la misma estructura de los casos anteriores.</p>
+<table border="1" cellpadding="8" cellspacing="0">
+<tr><th>ID</th><th>Operación</th><th>Entrada</th><th>Resultado esperado</th></tr>
+<tr><td>TC-PROD-05</td><td>Create</td><td>Cuerpo sin nombre</td><td>400 o 422, con un mensaje que nombra el campo faltante</td></tr>
+<tr><td>TC-PROD-06</td><td>Create</td><td>Precio negativo o igual a 0</td><td>400 o 422, y el producto no se crea</td></tr>
+<tr><td>TC-PROD-07</td><td>Read</td><td>Id que no existe</td><td>404 Not Found, con mensaje de error en JSON</td></tr>
+<tr><td>TC-PROD-08</td><td>Update</td><td>Id que no existe</td><td>404 Not Found</td></tr>
+<tr><td>TC-PROD-09</td><td>Update</td><td>Precio con texto en lugar de número</td><td>400 o 422, y el precio guardado no cambia</td></tr>
+<tr><td>TC-PROD-10</td><td>Delete</td><td>Repetir el DELETE sobre un id ya eliminado</td><td>404 Not Found</td></tr>
+<tr><td>TC-PROD-11</td><td>Todas</td><td>Solicitud sin token</td><td>401 Unauthorized, y no se modifica ningún dato</td></tr>
+</table>
+<p>&nbsp;</p>
+
+<h2>6. Trazabilidad</h2>
+<table border="1" cellpadding="8" cellspacing="0">
+<tr><th>Requisito</th><th>Casos desarrollados</th><th>Casos pendientes</th></tr>
+<tr><td>REQ-P01: crear un producto</td><td>TC-PROD-01</td><td>TC-PROD-05, TC-PROD-06</td></tr>
+<tr><td>REQ-P02: consultar un producto</td><td>TC-PROD-02</td><td>TC-PROD-07</td></tr>
+<tr><td>REQ-P03: modificar un producto</td><td>TC-PROD-03</td><td>TC-PROD-08, TC-PROD-09</td></tr>
+<tr><td>REQ-P04: eliminar un producto</td><td>TC-PROD-04</td><td>TC-PROD-10</td></tr>
+<tr><td>REQ-P05: acceso solo con token</td><td>(ninguno)</td><td>TC-PROD-11</td></tr>
+</table>
+<p>&nbsp;</p>
+
+<h2>7. Cómo se registrarán los resultados</h2>
+<p>Cada caso se ejecutaría y se anotaría en una tabla como esta, con una fila por paso:</p>
+<table border="1" cellpadding="8" cellspacing="0">
+<tr><th>Campo</th><th>Qué se anota</th></tr>
+<tr><td>Caso y paso</td><td>Por ejemplo TC-PROD-03, paso 4</td></tr>
+<tr><td>Fecha, hora y responsable</td><td>Cuándo se ejecutó y quién lo hizo</td></tr>
+<tr><td>Entorno y versión</td><td>Entorno de prueba y versión de la API que se probó</td></tr>
+<tr><td>Solicitud enviada</td><td>Método, dirección, encabezados relevantes y cuerpo</td></tr>
+<tr><td>Respuesta obtenida</td><td>Código, encabezados relevantes (Content-Type, Location) y cuerpo</td></tr>
+<tr><td>Estado</td><td>Aprobado, Fallido o Bloqueado, comparando lo obtenido con lo esperado</td></tr>
+<tr><td>Evidencia</td><td>Referencia única, como EV-03-2, que se cita en el caso y en cualquier defecto</td></tr>
+<tr><td>Defecto asociado</td><td>El ID del defecto, si el estado es Fallido</td></tr>
+</table>
+<p>&nbsp;</p>
+
+<h2>8. Cómo se documentarán los defectos</h2>
+<p>Si un resultado obtenido no coincide con el esperado, se abriría un defecto con estos campos:</p>
+<table border="1" cellpadding="8" cellspacing="0">
+<tr><th>Campo</th><th>Contenido</th></tr>
+<tr><td>ID y título</td><td>DEF-001 y un resumen de una línea</td></tr>
+<tr><td>Caso y paso</td><td>Dónde se detectó</td></tr>
+<tr><td>Entorno y versión</td><td>Dónde ocurre</td></tr>
+<tr><td>Pasos para reproducir</td><td>Los pasos exactos, con los datos usados</td></tr>
+<tr><td>Resultado esperado y obtenido</td><td>Los dos, uno al lado del otro</td></tr>
+<tr><td>Evidencia</td><td>Las referencias EV de la solicitud y la respuesta</td></tr>
+<tr><td>Severidad</td><td>Crítica, Alta, Media o Baja, según el impacto</td></tr>
+<tr><td>Prioridad</td><td>Urgencia de arreglarlo</td></tr>
+<tr><td>Estado</td><td>Nuevo, En análisis, Corregido, Verificado o Cerrado</td></tr>
+</table>
+<p>&nbsp;</p>
+<p>Criterio de severidad:</p>
+<ul>
+<li><b>Crítica:</b> impide usar la operación o daña datos, por ejemplo un DELETE que borra otro producto.</li>
+<li><b>Alta:</b> la operación funciona pero devuelve un resultado incorrecto, por ejemplo un precio que se guarda distinto del enviado.</li>
+<li><b>Media:</b> el resultado es correcto pero el código o el mensaje no sigue el contrato, por ejemplo un 200 en lugar de un 201.</li>
+<li><b>Baja:</b> un detalle menor que no afecta el uso, como un texto de error poco claro.</li>
+</ul>
+<p>Una vez corregido un defecto, se repite el caso que lo detectó y también los casos relacionados, para comprobar que el arreglo no rompió otra operación.</p>
+<p>&nbsp;</p>
+
+<h2>9. Pendiente</h2>
+<p>La ejecución real de estos casos queda para cuando se trabaje con Postman o Insomnia. Ahí se completarían los resultados obtenidos, las evidencias y, si hiciera falta, los defectos.</p>
+<p>&nbsp;</p>
+<p><i>Elaborado con ayuda de Claude (IA) y revisado por el estudiante.</i></p>
+</body></html>
